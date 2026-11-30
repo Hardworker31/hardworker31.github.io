@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>생활 계산기 - 연말정산 환급액 · 전월세 전환 · 대출 이자</title>
-<meta name="description" content="2026년 귀속 연말정산 환급액 계산기(원천징수영수증 기반 소득공제·세액공제 항목별 계산과 계산 원리), 전월세 전환 계산기, 대출 이자 계산기를 무료로 이용하세요.">
-<meta name="keywords" content="연말정산 계산기, 연말정산 환급액, 2026 연말정산, 세액공제, 소득공제, 신용카드 소득공제, 전월세 전환 계산기, 대출 이자 계산기">
+<title>생활 계산기 - 연말정산 환급액 · 연봉 실수령액 · 전월세 전환 · 대출 이자</title>
+<meta name="description" content="2026년 귀속 연말정산 환급액 계산기, 2026년 연봉 실수령액 계산기(4대보험·간이세액), 전월세 전환 계산기, 대출 이자 계산기를 무료로 이용하세요.">
+<meta name="keywords" content="연말정산 계산기, 연말정산 환급액, 2026 연말정산, 연봉 실수령액, 연봉 실수령액 계산기, 2026 연봉 실수령액, 4대보험 계산기, 세액공제, 소득공제, 전월세 전환 계산기, 대출 이자 계산기">
 <meta property="og:title" content="생활 계산기 - 연말정산 · 전월세 전환 · 대출 이자">
 <meta property="og:description" content="자주 쓰는 생활 계산기를 한곳에서 무료로.">
 <meta property="og:type" content="website">
@@ -96,6 +96,7 @@
 <main>
   <nav class="tabs" role="tablist">
     <button data-tab="tax" class="active">연말정산</button>
+    <button data-tab="pay">연봉 실수령액</button>
     <button data-tab="rent">전월세 전환</button>
     <button data-tab="loan">대출 이자</button>
   </nav>
@@ -118,6 +119,50 @@
         <li>2026년 귀속 변경사항 반영: 신용카드 공제 한도 자녀 추가, 자녀세액공제 대상 9세 이상, 초등 2학년 이하 학원비 교육비 공제, 고향사랑기부금 10만~20만 원 구간 40%.</li>
         <li>정확한 금액은 국세청 홈택스의 「연말정산 미리보기」와 회사 담당자를 통해 확인하세요.</li>
       </ul>
+    </div>
+    <p class="disclaimer">※ 본 계산 결과는 어디까지나 시뮬레이션이므로 실제 결과와는 상이할 수 있습니다.</p>
+  </section>
+
+  <!-- 연봉 실수령액 -->
+  <section class="calc" id="pay">
+    <h2>연봉 실수령액 계산기 <small style="font-size:.8rem;color:var(--muted)">2026년 기준</small></h2>
+    <p class="desc">연봉에서 4대 보험과 소득세(간이세액표 방식)를 빼고 매달 통장에 들어오는 금액을 계산합니다.</p>
+
+    <div class="field">
+      <label for="p_salary">연봉</label>
+      <div class="input-wrap"><input id="p_salary" inputmode="numeric" data-money value="50,000,000"><span>원</span></div>
+      <div class="hint" data-kor="p_salary"></div>
+    </div>
+    <div class="seg">
+      <label><input type="radio" name="p_sev" value="12" checked>퇴직금 별도</label>
+      <label><input type="radio" name="p_sev" value="13">퇴직금 포함 (÷13)</label>
+    </div>
+    <div class="field">
+      <label for="p_nontax">월 비과세액</label>
+      <div class="input-wrap"><input id="p_nontax" inputmode="numeric" data-money value="200,000"><span>원</span></div>
+      <div class="hint">식대는 월 20만 원까지 비과세. 비과세는 4대 보험과 세금 계산에서 빠집니다.</div>
+    </div>
+    <div class="field">
+      <label for="p_family">부양가족 수 (본인 포함)</label>
+      <div class="input-wrap"><input id="p_family" type="number" min="1" value="1"><span>명</span></div>
+    </div>
+    <div class="field">
+      <label for="p_kids">그중 8세 이상 20세 이하 자녀 수</label>
+      <div class="input-wrap"><input id="p_kids" type="number" min="0" value="0"><span>명</span></div>
+    </div>
+
+    <div class="result" id="payResult"></div>
+
+    <div class="guide">
+      <h3>계산 원리</h3>
+      <ul>
+        <li><b>월급</b> = 연봉 ÷ 12 (퇴직금 포함이면 ÷ 13)</li>
+        <li><b>국민연금</b> 4.75% (2026년 인상, 기준소득월액 상한 659만 원) · <b>건강보험</b> 3.595% · <b>장기요양</b> 건강보험료의 13.14% · <b>고용보험</b> 0.9%. 모두 비과세를 뺀 월급 기준입니다.</li>
+        <li><b>소득세</b>: 국세청 근로소득 간이세액표와 같은 방식으로, 연간 급여에 근로소득공제·인적공제·연금보험료공제·특별소득공제 등을 반영해 세금을 구하고 12로 나눕니다. 자녀가 있으면 자녀 수만큼 더 줄어듭니다.</li>
+        <li><b>지방소득세</b> = 소득세의 10%</li>
+        <li><b>실수령액</b> = 월급 − 4대 보험 − 소득세 − 지방소득세</li>
+      </ul>
+      <p>매달 떼는 소득세는 "미리 내는 세금"입니다. 실제 세금은 연말정산 때 확정되고, 차액은 돌려받거나 더 냅니다.</p>
     </div>
     <p class="disclaimer">※ 본 계산 결과는 어디까지나 시뮬레이션이므로 실제 결과와는 상이할 수 있습니다.</p>
   </section>
@@ -554,7 +599,67 @@ document.querySelectorAll('#tax input, #tax select').forEach(e => {
   e.addEventListener('input', calcTax); e.addEventListener('change', calcTax);
 });
 
-updateKor(); calcRent(); calcLoan(); calcTax();
+// ===== 연봉 실수령액 =====
+const floor10 = v => Math.floor(v / 10) * 10;
+function simpleSpecialDeduction(s, fam) { // 간이세액표 "특별소득공제 등" (소득세법 시행령 별표2)
+  if (s > 12000 * M) return 0;
+  if (fam <= 1) {
+    if (s <= 3000 * M) return 310 * M + s * 0.04;
+    if (s <= 4500 * M) return 310 * M + s * 0.04 - (s - 3000 * M) * 0.05;
+    if (s <= 7000 * M) return 310 * M + s * 0.015;
+    return 310 * M + s * 0.005;
+  }
+  if (fam === 2) {
+    if (s <= 3000 * M) return 360 * M + s * 0.04;
+    if (s <= 4500 * M) return 360 * M + s * 0.04 - (s - 3000 * M) * 0.05;
+    if (s <= 7000 * M) return 360 * M + s * 0.02;
+    return 360 * M + s * 0.01;
+  }
+  const over4 = max(s - 4000 * M, 0) * 0.04;
+  if (s <= 3000 * M) return 500 * M + s * 0.07;
+  if (s <= 4500 * M) return 500 * M + s * 0.07 - (s - 3000 * M) * 0.05 + over4;
+  if (s <= 7000 * M) return 500 * M + s * 0.05 + over4;
+  return 500 * M + s * 0.03 + over4;
+}
+function calcPay() {
+  const annual = num($('p_salary'));
+  const div = Number(document.querySelector('input[name=p_sev]:checked').value);
+  const gross = annual / div;
+  const taxable = max(gross - num($('p_nontax')), 0);
+  const fam = max(Math.round(num($('p_family'))), 1), kids = Math.round(num($('p_kids')));
+
+  const npBase = min(max(taxable, 40 * M), 659 * M);
+  const np = floor10(npBase * 0.0475);
+  const hi = floor10(taxable * 0.03595);
+  const ltc = floor10(hi * 0.1314);
+  const ei = floor10(taxable * 0.009);
+
+  // 간이세액 (연 환산 후 12로 나눔)
+  const s = taxable * 12;
+  const earned = max(s - earnedDeduction(s), 0);
+  const ded = fam * 150 * M + min(np * 12, 659 * M * 0.0475 * 12) + simpleSpecialDeduction(s, fam);
+  const base = max(earned - ded, 0);
+  const calc = incomeTax(base).tax;
+  const ec = calc <= 130 * M ? calc * 0.55 : 71.5 * M + (calc - 130 * M) * 0.3;
+  const yearly = max(calc - min(ec, earnedCreditLimit(s)), 0);
+  const kidCut = kids >= 1 ? (kids === 1 ? 20830 : 45830 + max(kids - 2, 0) * 33330) : 0;
+  const it = max(floor10(yearly / 12) - kidCut, 0);
+  const lt = floor10(it * 0.1);
+
+  const deduct = np + hi + ltc + ei + it + lt;
+  const net = gross - deduct;
+  const row = (k, v) => `<div class="row"><span>${k}</span><span>${won(v)}</span></div>`;
+  $('payResult').innerHTML = annual ? `<div>월 예상 실수령액</div><div class="big">${won(net)}</div>
+    ${row('연 실수령액 (× 12)', net * 12)}
+    ${row('월 급여 (세전)', gross)}
+    <div class="row"><span>월 공제 합계</span><span>${won(deduct)} (${(deduct / gross * 100).toFixed(1)}%)</span></div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:8px 0">
+    ${row('국민연금 (4.75%)', np)}${row('건강보험 (3.595%)', hi)}${row('장기요양 (건보료의 13.14%)', ltc)}${row('고용보험 (0.9%)', ei)}
+    ${row('소득세 (간이세액)', it)}${row('지방소득세 (소득세의 10%)', lt)}` : '연봉을 입력하세요.';
+}
+document.querySelectorAll('#pay input').forEach(e => e.addEventListener('input', () => { updateKor(); calcPay(); }));
+
+updateKor(); calcRent(); calcLoan(); calcTax(); calcPay();
 </script>
 </body>
 </html>
