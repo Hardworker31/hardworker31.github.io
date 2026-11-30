@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>생활 계산기 - 연말정산 환급액 · 전월세 전환 · 대출 이자</title>
+<meta name="description" content="2026년 귀속 연말정산 환급액 계산기(원천징수영수증 기반 소득공제·세액공제 항목별 계산과 계산 원리), 전월세 전환 계산기, 대출 이자 계산기를 무료로 이용하세요.">
+<meta name="keywords" content="연말정산 계산기, 연말정산 환급액, 2026 연말정산, 세액공제, 소득공제, 신용카드 소득공제, 전월세 전환 계산기, 대출 이자 계산기">
+<meta property="og:title" content="생활 계산기 - 연말정산 · 전월세 전환 · 대출 이자">
+<meta property="og:description" content="자주 쓰는 생활 계산기를 한곳에서 무료로.">
+<meta property="og:type" content="website">
+<!--
+  [구글 애드센스] 승인 후 받은 코드를 여기에 붙여넣으세요. 예:
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+-->
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --text: #1d2330; --muted: #6b7280;
+    --line: #e5e7eb; --accent: #2563eb; --accent-soft: #eff4ff; --good: #047857;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111418; --card: #1a1f26; --text: #e8eaed; --muted: #9aa3ae;
+      --line: #2c333d; --accent: #6b9bff; --accent-soft: #1c2740; --good: #34d399;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    line-height: 1.6;
+  }
+  header { text-align: center; padding: 32px 16px 8px; }
+  header h1 { margin: 0; font-size: 1.6rem; }
+  header p { margin: 4px 0 0; color: var(--muted); }
+  main { max-width: 720px; margin: 0 auto; padding: 16px; }
+  nav.tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+  nav.tabs button {
+    flex: 1; min-width: 120px; padding: 10px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--card); color: var(--text); font-size: 0.95rem; cursor: pointer;
+  }
+  nav.tabs button.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  section.calc { display: none; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  section.calc.active { display: block; }
+  h2 { margin: 0 0 4px; font-size: 1.25rem; }
+  .desc { color: var(--muted); font-size: 0.9rem; margin: 0 0 16px; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 16px; }
+  .seg label { flex: 1; text-align: center; padding: 8px; cursor: pointer; font-size: 0.9rem; }
+  .seg input { display: none; }
+  .seg label:has(input:checked) { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .field { margin-bottom: 14px; }
+  .field > label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
+  .input-wrap { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+  .input-wrap input, .input-wrap select {
+    flex: 1; border: 0; background: transparent; color: var(--text); padding: 10px 12px; font-size: 1rem; width: 100%;
+    outline: none;
+  }
+  .input-wrap span { padding: 0 12px; color: var(--muted); font-size: 0.9rem; white-space: nowrap; }
+  .input-wrap:focus-within { border-color: var(--accent); }
+  .hint { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+  .result { background: var(--accent-soft); border-radius: 12px; padding: 16px; margin-top: 8px; }
+  .result .big { font-size: 1.5rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .result .row { display: flex; justify-content: space-between; gap: 12px; font-size: 0.92rem; padding: 3px 0; font-variant-numeric: tabular-nums; }
+  .result .row span:first-child { color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: right; }
+  th:first-child, td:first-child { text-align: center; }
+  th { color: var(--muted); font-weight: 600; }
+  .btn-link { background: none; border: 0; color: var(--accent); cursor: pointer; padding: 8px 0; font-size: 0.9rem; }
+  .ad-slot { margin: 20px 0; min-height: 0; text-align: center; }
+  .guide { margin-top: 20px; font-size: 0.9rem; }
+  .guide h3 { font-size: 1rem; margin: 16px 0 4px; }
+  .guide p, .guide li { color: var(--muted); }
+  details.grp { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; }
+  details.grp summary { padding: 12px 14px; font-weight: 600; cursor: pointer; }
+  details.grp summary small { color: var(--accent); font-weight: 600; float: right; }
+  details.grp .inner { padding: 0 14px 4px; }
+  .check { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 12px; font-size: 0.92rem; }
+  .check input { margin-top: 5px; }
+  .big.refund { color: var(--good); }
+  ol.steps { padding-left: 0; list-style: none; counter-reset: s; margin: 16px 0 0; }
+  ol.steps li { counter-increment: s; border-left: 3px solid var(--accent); padding: 6px 0 6px 12px; margin-bottom: 10px; }
+  ol.steps li::before { content: counter(s) "단계"; display: block; font-size: 0.75rem; color: var(--accent); font-weight: 700; }
+  ol.steps .f { font-variant-numeric: tabular-nums; font-weight: 600; }
+  ol.steps .items { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+  footer { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 24px 16px 40px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>생활 계산기</h1>
+  <p>자주 쓰는 계산을 빠르고 무료로</p>
+</header>
+
+<main>
+  <nav class="tabs" role="tablist">
+    <button data-tab="tax" class="active">연말정산</button>
+    <button data-tab="rent">전월세 전환</button>
+    <button data-tab="loan">대출 이자</button>
+  </nav>
+
+  <!-- 광고 자리 1: 애드센스 승인 후 광고 단위 코드를 넣으세요 -->
+  <div class="ad-slot" id="ad-top"></div>
+
+  <!-- 연말정산 -->
+  <section class="calc active" id="tax">
+    <h2>연말정산 환급액 계산기 <small style="font-size:.8rem;color:var(--muted)">2026년 귀속 (2027년 초 정산)</small></h2>
+    <p class="desc">원천징수영수증 금액과 공제 항목을 카테고리별로 입력하면 최종 환급액(또는 추가 납부액)을 계산합니다. 입력한 값은 이 화면에서만 쓰이고 어디에도 저장·전송되지 않습니다.</p>
+    <div id="taxForm"></div>
+    <div class="result" id="taxResult"></div>
+    <h3 style="margin:20px 0 0;font-size:1rem">계산 원리 (내 숫자로 보기)</h3>
+    <div id="taxSteps"></div>
+    <div class="guide">
+      <h3>알아두세요</h3>
+      <ul>
+        <li>근로소득만 있는 직장인 기준의 간이 계산입니다. 중소기업 취업자 감면, 기부금 이월, 맞벌이 부부 공제 배분 같은 특수한 경우는 반영하지 않았습니다.</li>
+        <li>2026년 귀속 변경사항 반영: 신용카드 공제 한도 자녀 추가, 자녀세액공제 대상 9세 이상, 초등 2학년 이하 학원비 교육비 공제, 고향사랑기부금 10만~20만 원 구간 40%.</li>
+        <li>정확한 금액은 국세청 홈택스의 「연말정산 미리보기」와 회사 담당자를 통해 확인하세요.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 전월세 전환 -->
+  <section class="calc" id="rent">
+    <h2>전월세 전환 계산기</h2>
+    <p class="desc">전세를 월세로, 월세를 전세로 바꿀 때 적정 금액을 계산합니다.</p>
+
+    <div class="seg">
+      <label><input type="radio" name="rentMode" value="j2w" checked>전세 → 월세</label>
+      <label><input type="radio" name="rentMode" value="w2j">월세 → 전세</label>
+      <label><input type="radio" name="rentMode" value="rate">전환율 구하기</label>
+    </div>
+
+    <div class="field" data-show="j2w rate">
+      <label for="jeonse">전세 보증금</label>
+      <div class="input-wrap"><input id="jeonse" inputmode="numeric" data-money value="300,000,000"><span>원</span></div>
+      <div class="hint" data-kor="jeonse"></div>
+    </div>
+    <div class="field">
+      <label for="deposit">월세 보증금</label>
+      <div class="input-wrap"><input id="deposit" inputmode="numeric" data-money value="50,000,000"><span>원</span></div>
+      <div class="hint" data-kor="deposit"></div>
+    </div>
+    <div class="field" data-show="w2j rate">
+      <label for="monthly">월세</label>
+      <div class="input-wrap"><input id="monthly" inputmode="numeric" data-money value="900,000"><span>원</span></div>
+      <div class="hint" data-kor="monthly"></div>
+    </div>
+    <div class="field" data-show="j2w w2j">
+      <label for="convRate">전월세 전환율</label>
+      <div class="input-wrap"><input id="convRate" inputmode="decimal" value="4.5"><span>% / 년</span></div>
+      <div class="hint">법정 상한 = 한국은행 기준금리 + 2%p. 현재 기준금리를 확인해 입력하세요.</div>
+    </div>
+
+    <div class="result" id="rentResult"></div>
+
+    <div class="guide">
+      <h3>전월세 전환율이란?</h3>
+      <p>전세 보증금 일부를 월세로 바꿀 때 적용하는 연 이율입니다. 주택임대차보호법에 따라 기존 계약을 월세로 전환할 때는 <b>기준금리 + 2%p</b>를 넘을 수 없습니다.</p>
+      <h3>계산 방법</h3>
+      <ul>
+        <li>월세 = (전세 보증금 − 월세 보증금) × 전환율 ÷ 12</li>
+        <li>전세 환산액 = 월세 보증금 + 월세 × 12 ÷ 전환율</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 대출 이자 -->
+  <section class="calc" id="loan">
+    <h2>대출 이자 계산기</h2>
+    <p class="desc">상환 방식별 월 상환액과 총 이자를 계산합니다.</p>
+
+    <div class="field">
+      <label for="principal">대출 금액</label>
+      <div class="input-wrap"><input id="principal" inputmode="numeric" data-money value="200,000,000"><span>원</span></div>
+      <div class="hint" data-kor="principal"></div>
+    </div>
+    <div class="field">
+      <label for="loanRate">연 이자율</label>
+      <div class="input-wrap"><input id="loanRate" inputmode="decimal" value="4.0"><span>%</span></div>
+    </div>
+    <div class="field">
+      <label for="term">대출 기간</label>
+      <div class="input-wrap"><input id="term" inputmode="numeric" value="30"><select id="termUnit" style="flex:0 0 auto;width:auto"><option value="12">년</option><option value="1">개월</option></select></div>
+    </div>
+    <div class="field">
+      <label for="method">상환 방식</label>
+      <div class="input-wrap">
+        <select id="method">
+          <option value="equal">원리금균등 (매달 같은 금액)</option>
+          <option value="principal">원금균등 (원금을 똑같이 나눠 상환)</option>
+          <option value="bullet">만기일시 (이자만 내다 만기에 원금 상환)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="result" id="loanResult"></div>
+    <div id="schedule"></div>
+
+    <div class="guide">
+      <h3>상환 방식 비교</h3>
+      <ul>
+        <li><b>원리금균등</b>: 매달 내는 금액이 같아 계획 세우기 쉽습니다.</li>
+        <li><b>원금균등</b>: 초기 부담이 크지만 총 이자가 가장 적습니다.</li>
+        <li><b>만기일시</b>: 매달 부담은 적지만 총 이자가 가장 많습니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 광고 자리 2 -->
+  <div class="ad-slot" id="ad-bottom"></div>
+</main>
+
+<footer>
+  계산 결과는 참고용이며 실제 계약·대출 조건과 다를 수 있습니다.<br>
+  © 2026 생활 계산기
+</footer>
+
+<script>
+// ===== 연말정산: 입력 항목 정의 (2026년 귀속) =====
+// [id, 라벨, 설명, 종류(money|count|check|select), 기본값 또는 선택지]
+const TAX_GROUPS = [
+  { title: '① 원천징수영수증 기본 정보', open: true, fields: [
+    ['salary', '총급여', '원천징수영수증의 총급여(비과세 제외). 모르면 연봉에서 식대 등 비과세를 뺀 금액', 'money', 50000000],
+    ['paid', '기납부세액 (소득세)', '올해 월급에서 이미 떼인 소득세 합계. 지방소득세는 자동으로 10% 계산', 'money', 2300000],
+  ]},
+  { title: '② 인적공제 · 자녀', fields: [
+    ['people', '기본공제 인원 (본인 포함)', '1인당 150만 원 소득공제. 연소득 100만 원 이하 가족', 'count', 1],
+    ['elder', '70세 이상 부양가족 수', '1인당 100만 원 추가', 'count', 0],
+    ['disabled', '장애인 부양가족 수 (본인 포함)', '1인당 200만 원 추가', 'count', 0],
+    ['kids', '기본공제 대상 자녀 수', '신용카드 공제 한도가 자녀 수만큼 늘어납니다 (2026년 신설)', 'count', 0],
+    ['kids9', '그중 9세 이상 자녀 수', '자녀세액공제: 1명 25만, 2명 55만, 3명부터 1명당 40만 원 추가', 'count', 0],
+    ['birth', '올해 출산·입양', '', 'select', [['0', '없음'], ['300000', '첫째 (30만 원)'], ['500000', '둘째 (50만 원)'], ['700000', '셋째 이상 (70만 원)']]],
+    ['woman', '부녀자 공제 (50만 원)', '근로소득금액 3천만 원 이하 여성 세대주 또는 배우자가 있는 여성', 'check'],
+    ['single', '한부모 공제 (100만 원)', '배우자 없이 기본공제 대상 자녀가 있는 경우 (부녀자 공제와 중복 불가)', 'check'],
+    ['married', '결혼세액공제 (50만 원)', '2024~2026년에 혼인신고, 생애 1회', 'check'],
+  ]},
+  { title: '③ 4대 보험료 (원천징수영수증에 있음)', fields: [
+    ['pension', '국민연금 (본인 부담분)', '전액 소득공제', 'money', 2375000],
+    ['health', '건강보험 + 장기요양보험', '전액 소득공제', 'money', 2000000],
+    ['employ', '고용보험', '전액 소득공제', 'money', 450000],
+  ]},
+  { title: '④ 신용카드 등 사용액', fields: [
+    ['card', '신용카드', '공제율 15%', 'money', 15000000],
+    ['debit', '체크카드 · 현금영수증', '공제율 30%', 'money', 5000000],
+    ['culture', '도서 · 공연 · 박물관 · 체육시설', '공제율 30% (총급여 7천만 원 이하만, 초과면 신용카드로 계산)', 'money', 0],
+    ['market', '전통시장', '공제율 40%', 'money', 0],
+    ['transit', '대중교통', '공제율 40%', 'money', 0],
+  ]},
+  { title: '⑤ 주택 관련', fields: [
+    ['subs', '주택청약종합저축 납입액', '무주택 세대주, 총급여 7천만 원 이하. 연 300만 원까지 40%', 'money', 0],
+    ['leaseLoan', '전세자금대출 원리금 상환액', '무주택 세대주. 40% 공제, 청약과 합쳐 400만 원 한도', 'money', 0],
+    ['mortInt', '주택담보대출 이자 상환액', '장기주택저당차입금 이자', 'money', 0],
+    ['mortCap', '주택담보대출 이자 공제 한도', '대출 조건(상환기간·고정금리 여부)에 따라 다릅니다', 'select', [['20000000', '2,000만 원 (15년↑ 고정+비거치)'], ['18000000', '1,800만 원 (15년↑ 고정 또는 비거치)'], ['8000000', '800만 원 (15년↑ 기타)'], ['6000000', '600만 원 (10년↑ 고정 또는 비거치)']]],
+    ['rent', '월세 지출액 (연간)', '무주택 세대주, 총급여 8천만 원 이하. 연 1,000만 원 한도', 'money', 0],
+  ]},
+  { title: '⑥ 연금저축 · IRP', fields: [
+    ['psave', '연금저축 납입액', '연 600만 원 한도', 'money', 0],
+    ['irp', 'IRP(퇴직연금) 납입액', '연금저축과 합쳐 900만 원 한도. 총급여 5,500만 원 이하 15%, 초과 12%', 'money', 0],
+  ]},
+  { title: '⑦ 보험 · 의료 · 교육 · 기부', fields: [
+    ['ins', '보장성 보험료', '연 100만 원 한도, 12%', 'money', 0],
+    ['medSelf', '의료비: 본인 · 65세 이상 · 장애인 · 6세 이하', '한도 없음, 15%', 'money', 0],
+    ['medEtc', '의료비: 그 밖의 가족', '연 700만 원 한도, 15%. 의료비는 총급여의 3%를 넘는 부분만 공제', 'money', 0],
+    ['medIvf', '의료비: 난임 시술비', '30%', 'money', 0],
+    ['eduSelf', '교육비: 본인 (대학원 포함)', '한도 없음, 15%', 'money', 0],
+    ['eduK', '교육비: 유치원~고등학생 자녀', '1인당 300만 원 한도, 15%. 2026년부터 초등 2학년 이하 학원·체육시설비 포함', 'money', 0],
+    ['eduKn', '유치원~고등학생 자녀 수', '', 'count', 0],
+    ['eduU', '교육비: 대학생 자녀 등록금', '1인당 900만 원 한도, 15%', 'money', 0],
+    ['eduUn', '대학생 자녀 수', '', 'count', 0],
+    ['hometown', '고향사랑기부금', '10만 원까지 전액, 10만~20만 원 40% (2026년 신설), 초과분 15%', 'money', 0],
+    ['donate', '일반 기부금 (종교단체 등)', '1천만 원까지 15%, 초과분 30%', 'money', 0],
+  ]},
+];
+
+(function renderTaxForm() {
+  const fmt = v => Number(v).toLocaleString('ko-KR');
+  document.getElementById('taxForm').innerHTML = TAX_GROUPS.map(g => `
+    <details class="grp" ${g.open ? 'open' : ''}><summary>${g.title}</summary><div class="inner">
+    ${g.fields.map(([id, label, hint, type, def]) => {
+      if (type === 'check') return `<label class="check"><input type="checkbox" id="t_${id}"><span>${label}<br><small style="color:var(--muted)">${hint}</small></span></label>`;
+      const ctrl = type === 'select'
+        ? `<select id="t_${id}">${def.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>`
+        : type === 'count'
+        ? `<input id="t_${id}" type="number" min="0" inputmode="numeric" value="${def}"><span>명</span>`
+        : `<input id="t_${id}" inputmode="numeric" data-money value="${def ? fmt(def) : ''}" placeholder="0"><span>원</span>`;
+      return `<div class="field"><label for="t_${id}">${label}</label><div class="input-wrap">${ctrl}</div>${hint ? `<div class="hint">${hint}</div>` : ''}</div>`;
+    }).join('')}
+    </div></details>`).join('');
+})();
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const won = n => Math.round(n).toLocaleString('ko-KR') + '원';
+const num = el => Number(String(el.value).replace(/[^0-9.]/g, '')) || 0;
+
+function korMoney(n) {
+  n = Math.round(n);
+  if (n <= 0) return '';
+  const eok = Math.floor(n / 1e8), man = Math.floor((n % 1e8) / 1e4), rest = n % 1e4;
+  let s = '';
+  if (eok) s += eok.toLocaleString('ko-KR') + '억 ';
+  if (man) s += man.toLocaleString('ko-KR') + '만 ';
+  if (rest) s += rest.toLocaleString('ko-KR');
+  return s.trim() + '원';
+}
+
+// 탭
+document.querySelectorAll('nav.tabs button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('section.calc').forEach(s => s.classList.toggle('active', s.id === btn.dataset.tab));
+    history.replaceState(null, '', '#' + btn.dataset.tab);
+  });
+});
+if (location.hash) {
+  const b = document.querySelector(`nav.tabs button[data-tab="${location.hash.slice(1)}"]`);
+  if (b) b.click();
+}
+
+// 금액 입력 콤마 처리 + 한글 금액 표시
+document.querySelectorAll('[data-money]').forEach(inp => {
+  inp.addEventListener('input', () => {
+    const v = inp.value.replace(/[^0-9]/g, '');
+    inp.value = v ? Number(v).toLocaleString('ko-KR') : '';
+  });
+});
+function updateKor() {
+  document.querySelectorAll('[data-kor]').forEach(h => { h.textContent = korMoney(num($(h.dataset.kor))); });
+}
+
+// 전월세 전환
+function calcRent() {
+  const mode = document.querySelector('input[name=rentMode]:checked').value;
+  document.querySelectorAll('#rent [data-show]').forEach(f => {
+    f.style.display = f.dataset.show.split(' ').includes(mode) ? '' : 'none';
+  });
+  const jeonse = num($('jeonse')), deposit = num($('deposit')), monthly = num($('monthly'));
+  const rate = num($('convRate')) / 100;
+  const out = $('rentResult');
+
+  if (mode === 'j2w') {
+    const diff = jeonse - deposit;
+    if (diff <= 0) { out.innerHTML = '월세 보증금이 전세 보증금보다 작아야 합니다.'; return; }
+    const m = diff * rate / 12;
+    out.innerHTML = `<div>적정 월세</div><div class="big">${won(m)}</div>
+      <div class="row"><span>월세로 전환되는 금액</span><span>${won(diff)}</span></div>
+      <div class="row"><span>연간 월세 합계</span><span>${won(m * 12)}</span></div>`;
+  } else if (mode === 'w2j') {
+    if (rate <= 0) { out.innerHTML = '전환율을 입력하세요.'; return; }
+    const j = deposit + monthly * 12 / rate;
+    out.innerHTML = `<div>전세 환산 금액</div><div class="big">${won(j)}</div>
+      <div class="row"><span>한글 표기</span><span>${korMoney(j)}</span></div>
+      <div class="row"><span>연간 월세 합계</span><span>${won(monthly * 12)}</span></div>`;
+  } else {
+    const diff = jeonse - deposit;
+    if (diff <= 0) { out.innerHTML = '월세 보증금이 전세 보증금보다 작아야 합니다.'; return; }
+    const r = monthly * 12 / diff * 100;
+    out.innerHTML = `<div>실제 적용된 전환율</div><div class="big">${r.toFixed(2)}%</div>
+      <div class="row"><span>전환된 보증금</span><span>${won(diff)}</span></div>
+      <div class="row"><span>연간 월세 합계</span><span>${won(monthly * 12)}</span></div>`;
+  }
+}
+
+// 대출 이자
+let showAll = false;
+function calcLoan() {
+  const P = num($('principal')), annual = num($('loanRate')) / 100;
+  const n = Math.round(num($('term')) * Number($('termUnit').value));
+  const method = $('method').value, r = annual / 12;
+  const out = $('loanResult'), sch = $('schedule');
+  if (!P || !n) { out.innerHTML = '대출 금액과 기간을 입력하세요.'; sch.innerHTML = ''; return; }
+
+  const rows = []; let bal = P;
+  const fixed = r === 0 ? P / n : P * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+  for (let i = 1; i <= n; i++) {
+    const interest = bal * r;
+    let pay;
+    if (method === 'equal') pay = fixed - interest;
+    else if (method === 'principal') pay = P / n;
+    else pay = i === n ? bal : 0;
+    bal -= pay;
+    rows.push([i, pay + interest, pay, interest, Math.max(bal, 0)]);
+  }
+  const totalInt = rows.reduce((s, x) => s + x[3], 0);
+  const first = rows[0][1], last = rows[n - 1][1];
+  const head = method === 'equal' ? `<div>매달 상환액</div><div class="big">${won(first)}</div>`
+    : method === 'principal' ? `<div>첫 달 상환액</div><div class="big">${won(first)}</div>
+        <div class="row"><span>마지막 달 상환액</span><span>${won(last)}</span></div>`
+    : `<div>매달 이자</div><div class="big">${won(first)}</div>
+        <div class="row"><span>만기 상환액</span><span>${won(last)}</span></div>`;
+  out.innerHTML = head + `
+    <div class="row"><span>총 이자</span><span>${won(totalInt)}</span></div>
+    <div class="row"><span>총 상환액</span><span>${won(P + totalInt)}</span></div>`;
+
+  const view = showAll ? rows : rows.slice(0, 12);
+  sch.innerHTML = `<table><thead><tr><th>회차</th><th>상환액</th><th>원금</th><th>이자</th><th>잔액</th></tr></thead><tbody>
+    ${view.map(x => `<tr><td>${x[0]}</td>${x.slice(1).map(v => `<td>${Math.round(v).toLocaleString('ko-KR')}</td>`).join('')}</tr>`).join('')}
+    </tbody></table>` + (n > 12 ? `<button class="btn-link" id="toggleAll">${showAll ? '접기' : `전체 ${n}회차 보기`}</button>` : '');
+  const t = $('toggleAll');
+  if (t) t.onclick = () => { showAll = !showAll; calcLoan(); };
+}
+
+document.querySelectorAll('#rent input').forEach(e => e.addEventListener('input', () => { updateKor(); calcRent(); }));
+document.querySelectorAll('#loan input, #loan select').forEach(e => e.addEventListener('input', () => { updateKor(); calcLoan(); }));
+
+// ===== 연말정산 계산 =====
+const M = 10000; // 만 원
+const min = Math.min, max = Math.max;
+const tv = id => { const e = $('t_' + id); return e.type === 'checkbox' ? e.checked : num(e); };
+
+function earnedDeduction(s) { // 근로소득공제
+  let d;
+  if (s <= 500 * M) d = s * 0.7;
+  else if (s <= 1500 * M) d = 350 * M + (s - 500 * M) * 0.4;
+  else if (s <= 4500 * M) d = 750 * M + (s - 1500 * M) * 0.15;
+  else if (s <= 10000 * M) d = 1200 * M + (s - 4500 * M) * 0.05;
+  else d = 1475 * M + (s - 10000 * M) * 0.02;
+  return min(d, 2000 * M);
+}
+const BRACKETS = [ // [상한, 세율, 누진공제]
+  [1400 * M, 0.06, 0], [5000 * M, 0.15, 126 * M], [8800 * M, 0.24, 576 * M], [15000 * M, 0.35, 1544 * M],
+  [30000 * M, 0.38, 1994 * M], [50000 * M, 0.40, 2594 * M], [100000 * M, 0.42, 3594 * M], [Infinity, 0.45, 6594 * M],
+];
+function incomeTax(base) {
+  const b = BRACKETS.find(x => base <= x[0]);
+  return { tax: max(base * b[1] - b[2], 0), rate: b[1], cut: b[2] };
+}
+function earnedCreditLimit(s) { // 근로소득세액공제 한도
+  if (s <= 3300 * M) return 74 * M;
+  if (s <= 7000 * M) return max(74 * M - (s - 3300 * M) * 0.008, 66 * M);
+  if (s <= 12000 * M) return max(66 * M - (s - 7000 * M) * 0.5, 50 * M);
+  return max(50 * M - (s - 12000 * M) * 0.5, 20 * M);
+}
+function cardDeduction(s, kids) {
+  const low = s <= 7000 * M;
+  const cats = [ // 최저사용금액(총급여 25%)은 공제율 낮은 것부터 차감
+    ['신용카드', tv('card') + (low ? 0 : tv('culture')), 0.15],
+    ['체크·현금', tv('debit'), 0.30],
+    ['도서·공연·체육', low ? tv('culture') : 0, 0.30],
+    ['전통시장', tv('market'), 0.40],
+    ['대중교통', tv('transit'), 0.40],
+  ];
+  let remain = s * 0.25, total = 0, special = 0;
+  for (const [name, amt, rate] of cats) {
+    const used = min(amt, remain); remain -= used;
+    const d = (amt - used) * rate; total += d;
+    if (name !== '신용카드' && name !== '체크·현금') special += d;
+  }
+  const baseLimit = low ? 300 * M + min(kids * 50 * M, 100 * M) : 250 * M + min(kids * 25 * M, 50 * M);
+  const extraLimit = low ? 300 * M : 200 * M;
+  const ded = min(total, baseLimit) + min(max(total - baseLimit, 0), special, extraLimit);
+  return { ded, threshold: s * 0.25, baseLimit };
+}
+
+function computeTax(useStandard) {
+  const s = tv('salary'), L = [];
+  const eDed = earnedDeduction(s), earned = max(s - eDed, 0);
+
+  // 소득공제
+  const people = max(tv('people'), 1);
+  const personal = people * 150 * M + tv('elder') * 100 * M + tv('disabled') * 200 * M
+    + (tv('single') ? 100 * M : (tv('woman') && earned <= 3000 * M ? 50 * M : 0));
+  const insurance = tv('pension') + tv('health') + tv('employ');
+  const subsDed = s <= 7000 * M ? min(tv('subs'), 300 * M) * 0.4 : 0;
+  const leaseDed = useStandard ? 0 : tv('leaseLoan') * 0.4;
+  const smallHousing = min(subsDed + leaseDed, 400 * M);
+  const mortDed = useStandard ? 0 : min(tv('mortInt'), tv('mortCap'));
+  const housing = mortDed > 0 ? min(smallHousing + mortDed, tv('mortCap')) : smallHousing;
+  const card = cardDeduction(s, tv('kids'));
+  const capped = min(housing + card.ded, 2500 * M); // 소득공제 종합한도
+  let deductions = personal + insurance + capped;
+  deductions = min(deductions, earned);
+  const taxBase = max(earned - deductions, 0);
+  const it = incomeTax(taxBase);
+  const calc = it.tax;
+
+  // 세액공제
+  const ec = calc <= 130 * M ? calc * 0.55 : 71.5 * M + (calc - 130 * M) * 0.3;
+  const earnedCredit = min(ec, earnedCreditLimit(s));
+  const k = tv('kids9');
+  const childCredit = (k >= 1 ? 25 * M : 0) + (k >= 2 ? 30 * M : 0) + max(k - 2, 0) * 40 * M + Number($('t_birth').value);
+  const pr = s <= 5500 * M ? 0.15 : 0.12;
+  const pensionCredit = min(min(tv('psave'), 600 * M) + tv('irp'), 900 * M) * pr;
+  const marriage = tv('married') ? 50 * M : 0;
+
+  let special = 0, rentCredit = 0, standard = 0, insC = 0, medC = 0, eduC = 0, donC = 0;
+  if (useStandard) standard = 13 * M;
+  else {
+    insC = min(tv('ins'), 100 * M) * 0.12;
+    let th = s * 0.03; // 의료비: 총급여 3% 초과분
+    const g = tv('medEtc'), gEl = max(min(g - th, 700 * M), 0); th = max(th - g, 0);
+    const sp = max(tv('medSelf') - th, 0); th = max(th - tv('medSelf'), 0);
+    const ivf = max(tv('medIvf') - th, 0);
+    medC = (gEl + sp) * 0.15 + ivf * 0.3;
+    eduC = (tv('eduSelf') + min(tv('eduK'), 300 * M * max(tv('eduKn'), tv('eduK') ? 1 : 0))
+      + min(tv('eduU'), 900 * M * max(tv('eduUn'), tv('eduU') ? 1 : 0))) * 0.15;
+    const h = tv('hometown'), d = tv('donate');
+    donC = min(h, 10 * M) * 100 / 110 + min(max(h - 10 * M, 0), 10 * M) * 0.4 + max(h - 20 * M, 0) * 0.15
+      + min(d, 1000 * M) * 0.15 + max(d - 1000 * M, 0) * 0.3;
+    special = insC + medC + eduC + donC;
+    if (s <= 8000 * M) rentCredit = min(tv('rent'), 1000 * M) * (s <= 5500 * M ? 0.17 : 0.15);
+  }
+  const credits = earnedCredit + childCredit + pensionCredit + marriage + special + rentCredit + standard;
+  const decided = max(calc - credits, 0);
+  const local = Math.floor(decided * 0.1);
+  const paid = tv('paid'), paidLocal = Math.floor(paid * 0.1);
+  const diff = decided - paid, diffLocal = local - paidLocal;
+
+  return {
+    s, eDed, earned, personal, insurance, housing, card, capped, deductions, taxBase, it, calc,
+    earnedCredit, childCredit, pensionCredit, marriage, insC, medC, eduC, donC, rentCredit, standard, credits,
+    decided, local, paid, paidLocal, diff, diffLocal, total: diff + diffLocal, useStandard,
+  };
+}
+
+function calcTax() {
+  const a = computeTax(false), b = computeTax(true);
+  const r = b.total < a.total ? b : a;
+  const w = won, out = $('taxResult');
+  const refund = r.total < 0;
+  out.innerHTML = `<div>${refund ? '예상 환급액 (13월의 월급)' : r.total === 0 ? '추가 납부·환급 없음' : '예상 추가 납부액'}</div>
+    <div class="big ${refund ? 'refund' : ''}">${w(Math.abs(r.total))}</div>
+    <div class="row"><span>소득세 ${refund ? '환급' : '납부'}</span><span>${w(Math.abs(r.diff))}</span></div>
+    <div class="row"><span>지방소득세 (소득세의 10%)</span><span>${w(Math.abs(r.diffLocal))}</span></div>
+    <div class="row"><span>실효세율 (결정세액 ÷ 총급여)</span><span>${r.s ? (r.decided / r.s * 100).toFixed(2) : 0}%</span></div>
+    <div class="row"><span>적용 방식</span><span>${r.useStandard ? '표준세액공제 13만 원이 더 유리' : '항목별 공제 적용'}</span></div>`;
+
+  const li = (label, v) => v ? `${label} ${w(v)}` : '';
+  const join = arr => arr.filter(Boolean).join(' · ') || '해당 없음';
+  const rate = Math.round(r.it.rate * 100);
+  $('taxSteps').innerHTML = `<ol class="steps">
+    <li>총급여에서 <b>근로소득공제</b>(일하는 데 드는 비용을 대신 인정)를 뺍니다.
+      <div class="f">${w(r.s)} − ${w(r.eDed)} = 근로소득금액 ${w(r.earned)}</div></li>
+    <li>여기서 <b>소득공제</b>를 빼서 세금을 매길 기준 금액(과세표준)을 구합니다. 소득공제는 "세율을 곱하기 전" 금액을 줄여 줍니다.
+      <div class="f">${w(r.earned)} − ${w(r.deductions)} = 과세표준 ${w(r.taxBase)}</div>
+      <div class="items">${join([li('인적공제', r.personal), li('4대보험', r.insurance), li('주택', r.housing), li('신용카드 등', r.card.ded)])}
+      <br>카드는 총급여의 25%(${w(r.card.threshold)})를 넘게 쓴 금액부터 공제, 기본 한도 ${w(r.card.baseLimit)}</div></li>
+    <li>과세표준에 <b>누진세율</b>을 곱해 산출세액을 구합니다. 내 구간 세율은 ${rate}%입니다.
+      <div class="f">${w(r.taxBase)} × ${rate}% − 누진공제 ${w(r.it.cut)} = 산출세액 ${w(r.calc)}</div>
+      <div class="items">세율: 1,400만 이하 6% · 5,000만 이하 15% · 8,800만 이하 24% · 1.5억 이하 35% · 3억 이하 38% · 5억 이하 40% · 10억 이하 42% · 초과 45%</div></li>
+    <li>산출세액에서 <b>세액공제</b>를 뺍니다. 세액공제는 세금 자체를 바로 깎아 줍니다.
+      <div class="f">${w(r.calc)} − ${w(r.credits)} = 결정세액 ${w(r.decided)}${r.credits > r.calc ? ' (공제가 세금보다 많아 0원)' : ''}</div>
+      <div class="items">${join([li('근로소득', r.earnedCredit), li('자녀·출산', r.childCredit), li('연금계좌', r.pensionCredit), li('결혼', r.marriage),
+        li('보험료', r.insC), li('의료비', r.medC), li('교육비', r.eduC), li('기부금', r.donC), li('월세', r.rentCredit), li('표준세액공제', r.standard)])}</div></li>
+    <li>결정세액과 이미 낸 세금(기납부세액)을 비교합니다. 더 냈으면 돌려받고, 덜 냈으면 더 냅니다. 지방소득세 10%도 같은 방식입니다.
+      <div class="f">${w(r.decided)} − ${w(r.paid)} = ${r.diff < 0 ? '환급 ' + w(-r.diff) : '추가 납부 ' + w(r.diff)}</div></li>
+  </ol>`;
+}
+document.querySelectorAll('#tax input, #tax select').forEach(e => {
+  e.addEventListener('input', calcTax); e.addEventListener('change', calcTax);
+});
+
+updateKor(); calcRent(); calcLoan(); calcTax();
+</script>
+</body>
+</html>
